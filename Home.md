@@ -1,7 +1,7 @@
-Welcome to the Framework wiki!
+#Welcome to the Framework wiki!
 
 
-[Work in progress...]
+###[Work in progress...]
 
 
 ***
@@ -17,7 +17,7 @@ Welcome to the Framework wiki!
     1. [Property source](https://github.com/saskodh/framework/wiki/Home#property-source)
     1. [Importing configurations](https://github.com/saskodh/framework/wiki/Home#importing-configurations)
     1. [Activating profiles](https://github.com/saskodh/framework/wiki/Home#activating-profiles)
-  1. [Component class](https://github.com/saskodh/framework/wiki/Home#component-class)
+  1. [Component class](#component-class)
     1. [Profiles](https://github.com/saskodh/framework/wiki/Home#profiles)
     1. [Qualifiers](https://github.com/saskodh/framework/wiki/Home#qualifiers)
     1. [PostConstruct and PreDestroy](https://github.com/saskodh/framework/wiki/Home#postconstruct-and-predestroy)
@@ -36,6 +36,8 @@ Welcome to the Framework wiki!
     1. [Pre handle](https://github.com/saskodh/framework/wiki/Home#pre-handle)
     1. [Post handle](https://github.com/saskodh/framework/wiki/Home#post-handle)
     1. [After completion](https://github.com/saskodh/framework/wiki/Home#after-completion)
+1. [Data Access](https://github.com/saskodh/framework/wiki/Home#data-access)
+  1. [Caching](https://github.com/saskodh/framework/wiki/Home#caching)
 1. [Testing](https://github.com/saskodh/framework/wiki/Home#testing)
 
 
@@ -43,7 +45,7 @@ Welcome to the Framework wiki!
 
 # [Getting started](#getting-started)
 
-Framework is a JS framework inspired by Spring and based on ES6, TS, node and Express. It implements many of Spring's features, like IoC, component scanning, dependency injection and more. Developers familiar with java/Spring web programming will have an easy time using Framework.
+Framework is a JS framework inspired by [Spring](https://spring.io/) and based on [ES6](http://es6-features.org/ "EcmaScript 6"), [TS](https://www.typescriptlang.org/ "TypeScript"), [node.js](https://nodejs.org/) and [Express.js](https://expressjs.com/). It implements many of Spring's features, like IoC, component scanning, dependency injection, MVC, decorators (annotations in java) and more. Developers familiar with java/Spring web programming will have an easy time using Framework.
 
 ##[Setting up a project](https://github.com/saskodh/framework/wiki/Home#setting-up-a-project)
 
@@ -57,6 +59,7 @@ Framework is a JS framework inspired by Spring and based on ES6, TS, node and Ex
 
 ### [Component scan](#component-scan)
 
+Note: make sure NOT to component scan over the Framework files, which usually happens when you component scan on your project root.
 ### [Property source](#property-source)
 
 ### [Importing configurations](#importing-configurations)
@@ -64,7 +67,7 @@ Framework is a JS framework inspired by Spring and based on ES6, TS, node and Ex
 ### [Activating profiles](#activating-profiles)
 
 ## [Component class](#component-class)
-
+The `@Component` decorator is similar to Spring's `@Bean` annotation. It is put on classes to mark them as components, which are processed by the `@ComponentScan` and initialized and wired with `applicationContext.start()`.
 ### [Profiles](#profiles)
 
 ### [Qualifiers](#qualifiers)
@@ -102,6 +105,12 @@ Framework is a JS framework inspired by Spring and based on ES6, TS, node and Ex
 ###[Post handle](https://github.com/saskodh/framework/wiki/Home#post-handle)
 
 ###[After completion](https://github.com/saskodh/framework/wiki/Home#after-completion)
+
+***
+
+#[Data Access](#data-access)
+
+##[Caching](#caching)
 
 ***
 
