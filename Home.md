@@ -9,7 +9,13 @@ Welcome to the Framework wiki!
 Table of Contents
 
 1. [Getting started](https://github.com/saskodh/framework/wiki/Home#getting-started)
-1. 
+1. The IoC container
+  1. The Application context
+  1. Configuration class
+  1. Component class
+1. Testing
+1. The Web
+1. Data access
 
 
 ***
