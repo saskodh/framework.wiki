@@ -81,7 +81,15 @@ In order to import properties from a JSON file, you need to put the `@Propertyso
 Note: Please use `__dirname` when you want to specify a relative path.  
 Note: Be careful of the order of your `@PropertySource()` and `@Import()` decorators, as they are executed bottom-up and if you have properties with the same key, the topmost decorator overrides the rest.
 ### [Importing configurations](#importing-configurations)
+For modularizing configurations the `@Import()` decorator is used. It allows for loading components, propertySources and componentScans from other configuration classes. The arguments should be the other configuration classes.
 
+Here is the example from the [Frmework-showcase](https://github.com/saskodh/framework-showcase/blob/master/src/app/AppConfig.ts)
+```
+@Import(ControllersConfig, RepositoriesConfig, ServicesConfig)
+@PropertySource(__dirname+'/../resources/app.properties.json')
+@Configuration()
+export class AppConfig {}
+```
 ### [Activating profiles](#activating-profiles)
 
 ## [Component class](#component-class)
