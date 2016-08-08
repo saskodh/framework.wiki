@@ -1,4 +1,4 @@
-Welcome to the framework wiki!
+Welcome to the Framework wiki!
 
 
 [Work in progress...]
@@ -15,3 +15,5 @@ Table of Contents
 ***
 
 ## [Getting started](#getting-started)
+
+Framework is a JS framework inspired by Spring and based on ES6, TS, node and Express. It implements many of Spring's features, like IoC, component scanning, dependency injection and more. Developers familiar with java/Spring web programming will have an easy time using Framework.
