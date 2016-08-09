@@ -10,6 +10,8 @@
 
 1. [Getting started](#getting-started)
   1. [Setting up a project](#setting-up-a-project)
+    1. [Building and setting dependency](#building-and-setting-dependency)
+    1. [A basic web application with Express](#a-basic-web-application-with-express)
 1. [The IoC container](#the-ioc-container)
   1. [The Application context](#the-application-context)
     1. [Initializing the application context](#app-context-initializing)
@@ -17,16 +19,17 @@
     1. [Component scan](#component-scan)
     1. [Property source](#property-source)
     1. [Importing configurations](#importing-configurations)
-    1. [Activating profiles](#activating-profiles)
   1. [Component class](#component-class)
     1. [Profiles](#profiles)
     1. [Qualifiers](#qualifiers)
-    1. [PostConstruct and PreDestroy](#postconstruct-and-predestroy)
+    1. [Lifecycle callbacks](#lifecycle-callbacks)
   1. [Dependency injection](#dependency-injection)
     1. [Insert](#insert)
     1. [Autowire](#autowire)
     1. [Value](#value)
   1. [Environment](#environment)
+    1. [Activating a profile](#activating-a-profile)
+    1. [Property stringification]  (#property-stringification)
   1. [Post processors](#post-processors)
 1. [The Web](#the-web)
   1. [The Dispatcher](#the-dispatcher)
@@ -45,16 +48,14 @@
 Framework is a JavaScript framework inspired by [Spring](https://spring.io/) and based on [EcmaScript6](http://es6-features.org/), [TypeScript](https://www.typescriptlang.org/), [node.js](https://nodejs.org/) and [Express.js](https://expressjs.com/). It implements many of Spring's features, like Inversion of Control (IoC), component scanning, dependency injection, MVC, decorators (annotations in java) and more. Developers familiar with java/Spring web programming will have an easy time using Framework.
 
 ##[Setting up a project](#setting-up-a-project)
+
+###[Building and setting dependency](#building-and-setting-dependency)
 - git clone https://github.com/saskodh/framework.git // clone the project from GitHub
 - cd framework // go inside the project folder
 - npm install // install the dependencies
 - npm run build // run the build (from shell, in windows cmd will fail)	
-
-After a successful build the files will be compiled in the ./dist directory. Before you start touching files it's recommended to start the TypeScript compiler in 'watch' mode with the provided tsconfig.json.
-- tsc -w 
-- or enable TypeScript compiler from your IDE (ex. WebStorm)
 		
-Probably at the same time you would want to test the code in a separate npm project that declares the framework as a dependency (and that's also recommended). To be able to do that we need to declare the framework project as local npm dependency. We can do that with running the following commands:
+We need to declare the Framework project as local npm dependency. We can do that with running the following commands:
 - cd ./framework/dist/src
 - npm link
 - cd ./framework-showcase
@@ -70,6 +71,16 @@ Or If you want to start off of the showcase project, here is how to start it:
 - npm link @sklechko/framework
 - npm run start
 
+###[A basic web application with Express](#a-basic-web-application-with-express)
+Using Express.js is the easiest way of setting up a node web application with Framework. You will need to:
+```
+let appContext = new ApplicationContext(ConfigurationClass);
+await applicationContext.start();
+let app = express();
+app.use(appContext.getRouter());
+app.listen(3000);
+```
+You can refer to the [main](https://github.com/saskodh/framework-showcase/blob/master/src/main.ts) and the [WebAppInitializer](https://github.com/saskodh/framework-showcase/blob/master/src/app/WebAppInitializer.ts) of the showcase project.
 ***
 
 # [The IoC container](#the-ioc-container)
@@ -99,11 +110,13 @@ In order to do the component scan on your `@Component()` classes, you need to pu
 
 Note: Please use `__dirname` when you want to specify a relative path.  
 Note: Make sure NOT to component scan over the Framework files, which usually happens when you component scan on your project root.
+
 ### [Property source](#property-source)
 In order to import properties from a JSON file, you need to put the `@Propertysource(path)` decorator on the `@Configuration()` class. `path` is the path to the JSON file. The properties get imported during the initialization of the application context and they end up as the `Environment.applicationProperties`.
 
 Note: Please use `__dirname` when you want to specify a relative path.  
 Note: Be careful of the order of your `@PropertySource()` and `@Import()` decorators, as they are executed bottom-up and if you have properties with the same key, the topmost decorator overrides the rest.
+
 ### [Importing configurations](#importing-configurations)
 For modularizing configurations the `@Import()` decorator is used. It allows for loading components, propertySources and componentScans from other configuration classes. The arguments should be the other configuration classes.
 
@@ -114,23 +127,43 @@ Here is the example from the [Frmework-showcase](https://github.com/saskodh/fram
 @Configuration()
 export class AppConfig {}
 ```
-### [Activating profiles](#activating-profiles)
 
 ## [Component class](#component-class)
 The `@Component()` decorator is similar to Spring's `@Bean` annotation. It is put on classes to mark them as components, which are processed by the `@ComponentScan()` and initialized and wired with `applicationContext.start()`.
 
 Note: All other component-related decorators need to be put above the `@Component()` decorator.
+
 ### [Profiles](#profiles)
+The ~@Profile()` decorator allows you to indicate that a component is eligible for registration when one or more specified profiles are active. If more then one profile is defined with `@Profile()`, then the component will register when at least one of them is active. You can put "!" in front of the profile name to indicate that the component should be activated when that profile is not active. For example the following component
+```
+@Profile("dev", "mongo", "!pg")
+@Component()
+class MyComponent {...}
+```
+will be active if "dev" is active OR "mongo" is active OR "pg" is NOT active.
 
 ### [Qualifiers](#qualifiers)
+The `@Qualifier()` decorator is used on `@Component()` classes to set a token (a Symbol object) as an alias to that component, which is later used in the dependency injection. This is best used to set a `someInterfaceToken` to the components that implement `someInterface`, because interfaces are only present in TypeScript and are removed during transpiling to JS.
 
-### [PostConstruct and PreDestroy](#postconstruct-and-predestroy)
+### [Lifecycle callbacks](#lifecycle-callbacks)
+To interact with the container’s management of the bean lifecycle, you can use the and decorators, which are put on methods of the `@Component()` class. The `@PostConstruct()` decorator allows a component to perform initialization work after all necessary properties on the component have been set by the application context. The `@PreDestroy()` allows a bean to get a callback when the application context containing it is destroyed. Example:
+```
+@Component()
+class MyComponent {
+    @PostConstruct()
+    init() {...}
 
+    @PreDestroy()
+    destroy() {...}
+}
+```
 Note: Don't forget to do `applicationContext.registerExitHook()` if you want to use `@PreDestroy()`.
+
 ## [Dependency injection](#dependency-injection)
 Dependency injection (DI) is a process whereby objects define their dependencies, that is, the other objects they work with, only through constructor arguments, arguments to a factory method, or properties that are set on the object instance after it is constructed or returned from a factory method. The container then injects those dependencies when it creates the bean. This process is fundamentally the inverse, hence the name Inversion of Control (IoC), of the bean itself controlling the instantiation or location of its dependencies on its own by using direct construction of classes, or the Service Locator pattern.
 
 Code is cleaner with the DI principle and decoupling is more effective when objects are provided with their dependencies. The object does not look up its dependencies, and does not know the location or class of the dependencies. As such, your classes become easier to test, in particular when the dependencies are on interfaces or abstract base classes, which allow for stub or mock implementations to be used in unit tests.
+
 ###[Insert](#insert)
 `@Insert()` is the decorator mostly used for dependency injection. It must be put on a property in a class which is a `@Component()`. The wiring can either be done in two ways
 - By type-checking the class of the property. Keep in mind that interfaces are only present in TypeScript and are removed during transpiling to JS, so this way doesn't work for them.
@@ -176,16 +209,49 @@ class Subject {
     //...
 }
 ```
+
 ###[Autowire](#autowire)
 `@Autowire()` is just an alias of `@Insert()` when it takes no parameters, so it can only be used with type-check wirings.
+
 ###[Value](#value)
-`@Value()` is used to inject property values (from all kinds of property sources, according to their order) into properties of a `@Component()` class. The key for the property needs to be passed to the decorator as an argument. If the property exists a string is injected, if it doesn't then the property is undefined.
+`@Value()` is used to inject property values (from all kinds of property sources, according to their order) into properties of a `@Component()` class.  Keep in mind that the [properties are getting stringivfied]  (#property-stringification). The key for the property needs to be passed to the decorator as an argument. If the property exists a string is injected (which for example can cast to number, depending on the property type), if it doesn't then the property is undefined.  
+[Showcase example](https://github.com/saskodh/framework-showcase/blob/master/src/app/repositories/dataSources/DataSource.ts):
+```
+@Value('db.pg.database')
+private database: string;
+
+@Value('db.pg.port')
+private port: number;
+```
+Note: the property key for the first argument in `process.argv` is `application.process.node`, and the key for the second is `application.process.entryFile`.
 ##[Environment](#environment)
 The `Environment` is an abstraction integrated in the application context that models two key aspects of the application environment: profiles and properties. It is available via `applicationContext.getenvironment()`.
 
 A profile is a named, logical group of component definitions to be registered with the container only if the given profile is active. Components may be assigned to a profile via annotations. The role of the Environment object with relation to profiles is in determining which profiles (if any) are currently active, and which profiles (if any) should be active by default.
 
 Properties play an important role in almost all applications, and may originate from a variety of sources: properties files, node properties, system environment variables, process properties, decorators. The role of the Environment object with relation to properties is to provide the user with a convenient service interface for configuring property sources and resolving properties from them.
+
+The order of the property sources from top to bottom priority is as follows:
+- process properties (`process.argv`)
+- node properties (`process.execArgv`)
+- process environment properties (`process.env`)
+- application properties (propeties from `@PropertySource()` files)
+- default value (if passed to the `environment.getProperty()`
+- undefined (when no property is present for the given hey)
+
+###[Activating a profile](#activating-a-profile)
+There are various ways of how to activate a profile:
+- Crate/modify the property with the key `application.profiles.active`. Be careful properties with the same key override themselves according to the property order and between different source files.
+- Put the `@ActiveProfiles()` decorator on a `@Configuration()` class (either the main config class or one that is directly/indirectly imported to it)
+- Use the `envirnoment.setActiveProfiles()`.Make sure to do it before `applicaitonContext.start()` is called.
+The methods mentioned above are all used, i.e. they don't override each other.
+
+###[Property stringification]  (#property-stringification)
+All properties in the `Environment` are kept as `Map<string, string>` and as such need to be stringified. The map key is the json name, or in the case of nested object, json names joined with ".". The map value is the json value or in the case of an array, the values inside the array joined with ",". For example the property from source file
+`{ "objectName": { "propertyName": [ "valueOne", "valueTwo"] } }`
+gets turned into the map with key `objectName.propertyName` and value `valueOne,valueTwo`.
+
+In the case of the process properties (`process.argv`) and node properties (`process.execArgv`) the string is the key to the value "true", unless it contains "=" in which case in "foo=bar" "foo" is the key to the value "bar". The only exception is in the first two arguments of `process.argv`, where the strings are the values to the keys `application.process.node` and `application.process.entryFile`.
 ##[Post processors](#post-processors)
 
 ***
@@ -208,6 +274,7 @@ initializer.getApplication().listen(this.PORT, function () {
 
 ##[Controller class](#controller-class)
 A `@Controller()` class is a `@component()` which handles the HTTP requests, according to the MVC pattern.
+
 ###[Request mapping](#request-mapping)
 The `@RequestMapping()` decorator can be put either on a `@Controller()` class or on its methods. When it is put on the class it is used to set the prefix for the paths on all RequestMappings on its methods. When it is put on a method it registers the method to the specified path and `RequestMethod`
 
@@ -233,6 +300,7 @@ export class TodoController {
 }
 ```
 Notice the extraction of arguments from the URL path in the example.
+
 ###[View handling](#view-handling)
 The view handling is done with the `@View()` decorator. `@View()` can only be used above `@RequestMapping()` and it forces the dispatcher to do `response.render(viewName, methodResult)` instead of `response.json(methodResult)`. `viewName` is the argument passed to the `@View()` decorator, if nothing is passed, then the method name is used.  
 Here is the example from the [Frmework-showcase](https://github.com/saskodh/framework-showcase/blob/master/src/app/controllers/GreetingsController.ts)
@@ -251,6 +319,7 @@ Keep in mind you need to set up the view-handling properties of the application 
 this.app.set('views', path.join(__dirname, '../views'));
 this.app.set('view engine', 'ejs');
 ```
+
 ##[Interceptors](#interceptors)
 An `@Interceptor()` class is a `@Component()` which has methods for intercepting a HTTP request. The `Interceptor` interface defines the three methods (`preHandle(...)`, `postHandle(...)`, `afterCompletion(...)`), but it doesn't have to be implemented, as the interceptor might only use some methods. Although it is recommended to use at least one method from the `Interceptor` interface on classes decorated with `@Interceptor()`.
 
