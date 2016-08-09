@@ -45,6 +45,30 @@
 Framework is a JavaScript framework inspired by [Spring](https://spring.io/) and based on [EcmaScript6](http://es6-features.org/), [TypeScript](https://www.typescriptlang.org/), [node.js](https://nodejs.org/) and [Express.js](https://expressjs.com/). It implements many of Spring's features, like Inversion of Control (IoC), component scanning, dependency injection, MVC, decorators (annotations in java) and more. Developers familiar with java/Spring web programming will have an easy time using Framework.
 
 ##[Setting up a project](#setting-up-a-project)
+- git clone https://github.com/saskodh/framework.git // clone the project from GitHub
+- cd framework // go inside the project folder
+- npm install // install the dependencies
+- npm run build // run the build (from shell, in windows cmd will fail)	
+
+After a successful build the files will be compiled in the ./dist directory. Before you start touching files it's recommended to start the TypeScript compiler in 'watch' mode with the provided tsconfig.json.
+- tsc -w 
+- or enable TypeScript compiler from your IDE (ex. WebStorm)
+		
+Probably at the same time you would want to test the code in a separate npm project that declares the framework as a dependency (and that's also recommended). To be able to do that we need to declare the framework project as local npm dependency. We can do that with running the following commands:
+- cd ./framework/dist/src
+- npm link
+- cd ./framework-showcase
+- npm link @sklechko/framework
+- cd "path/yourProject"
+- npm link @sklechko/framework
+
+Or If you want to start off of the showcase project, here is how to start it:
+- git clone https://github.com/saskodh/framework-showcase.git // clone the project from GitHub
+- cd framework-showcase // go inside the project folder
+- npm install
+- typings install
+- npm link @sklechko/framework
+- npm run start
 
 ***
 
@@ -104,15 +128,60 @@ Note: All other component-related decorators need to be put above the `@Componen
 
 Note: Don't forget to do `applicationContext.registerExitHook()` if you want to use `@PreDestroy()`.
 ## [Dependency injection](#dependency-injection)
+Dependency injection (DI) is a process whereby objects define their dependencies, that is, the other objects they work with, only through constructor arguments, arguments to a factory method, or properties that are set on the object instance after it is constructed or returned from a factory method. The container then injects those dependencies when it creates the bean. This process is fundamentally the inverse, hence the name Inversion of Control (IoC), of the bean itself controlling the instantiation or location of its dependencies on its own by using direct construction of classes, or the Service Locator pattern.
 
+Code is cleaner with the DI principle and decoupling is more effective when objects are provided with their dependencies. The object does not look up its dependencies, and does not know the location or class of the dependencies. As such, your classes become easier to test, in particular when the dependencies are on interfaces or abstract base classes, which allow for stub or mock implementations to be used in unit tests.
 ###[Insert](#insert)
+`@Insert()` is the decorator mostly used for dependency injection. It must be put on a property in a class which is a `@Component()`. The wiring can either be done in two ways
+- By type-checking the class of the property. Keep in mind that interfaces are only present in TypeScript and are removed during transpiling to JS, so this way doesn't work for them.
+- With a token (a Symbol object) as a parameter to the `@Inject()`, which is also provided to the `@Component()` that needs to be injected with the [`@Qualifier()` decorator](#qualifiers).
+```
+let token = Symbol('token');
+@Qualifier(token)
+@Component()
+class MyClass {}
 
+@Component()
+class MyOtherClass {
+    @Insert()
+    propertyWiredByType: MyClass;
+    @Insert(token)
+    propertyWiredByToken;
+    //...
+}
+```
+If `@Insert()` is used on a property which is not an Array<T>, then it might throw errors "No such component", when no component is found, or "Ambiguous injection" when multiple are found. 
+
+If `@Insert()` is used on a property which is an Array<T>, then an array will be injected of all components that match the token (Symbol) passed to the `@Insert()`. In this case a token must be passed to the decorator, as type-checking doesn't work. This is useful for example in the observer pattern.
+```
+let observerToken = Symbol('token');
+interface IObserver {
+    notify();
+}
+
+@Qualifier(observerToken)
+@Component()
+class ConcreteObserverA {...}
+// more observers
+
+@Component()
+class Subject {
+    @Insert((observerToken)
+    observers: Array<Observer>;
+
+    notifyObservers(){
+        for (let observer in observers)
+            observer.notify();
+    }
+    //...
+}
+```
 ###[Autowire](#autowire)
-
+`@Autowire()` is just an alias of `@Insert()` when it takes no parameters, so it can only be used with type-check wirings.
 ###[Value](#value)
-`@Value()` is used to inject property values into properties of a `@Component()`. The key for the property needs to be passed to the decorator as an argument.
+`@Value()` is used to inject property values (from all kinds of property sources, according to their order) into properties of a `@Component()` class. The key for the property needs to be passed to the decorator as an argument. If the property exists a string is injected, if it doesn't then the property is undefined.
 ##[Environment](#environment)
-The `Environment` is an abstraction integrated in the application context that models two key aspects of the application environment: profiles and properties.
+The `Environment` is an abstraction integrated in the application context that models two key aspects of the application environment: profiles and properties. It is available via `applicationContext.getenvironment()`.
 
 A profile is a named, logical group of component definitions to be registered with the container only if the given profile is active. Components may be assigned to a profile via annotations. The role of the Environment object with relation to profiles is in determining which profiles (if any) are currently active, and which profiles (if any) should be active by default.
 
@@ -122,7 +191,19 @@ Properties play an important role in almost all applications, and may originate 
 ***
 
 # [The Web](#the-web)
-
+Framework projects are usually based on the MVC pattern and use Express.js as a webApp, although the user can choose to use something else. Framework exposes an express router (`applicationContext.getRouter()`) which the user can integrate into his application. From the [showcase](https://github.com/saskodh/framework-showcase/blob/master/src/app/WebAppInitializer.ts):
+```
+this.app = express();
+//...
+if (applicationContext) {
+    await applicationContext.start();
+    initializer.getApplication().use(applicationContext.getRouter());
+}
+//...
+initializer.getApplication().listen(this.PORT, function () {
+    resolve(true);
+});
+```
 ##[The Dispatcher](#the-dispatcher)
 
 ##[Controller class](#controller-class)
@@ -131,7 +212,6 @@ A `@Controller()` class is a `@component()` which handles the HTTP requests, acc
 The `@RequestMapping()` decorator can be put either on a `@Controller()` class or on its methods. When it is put on the class it is used to set the prefix for the paths on all RequestMappings on its methods. When it is put on a method it registers the method to the specified path and `RequestMethod`
 
 Here is the example from the [Frmework-showcase](https://github.com/saskodh/framework-showcase/blob/master/src/app/controllers/TodoController.ts)
-
 ```
 @RequestMapping({ path: '/todos' })
 @Controller()
@@ -149,11 +229,28 @@ export class TodoController {
         let id = request.params.id;
         return await this.todoService.get(id);
     }
-//...
+    //...
+}
 ```
 Notice the extraction of arguments from the URL path in the example.
 ###[View handling](#view-handling)
-The view handling is done with the `@View()` decorator. `@View()` can only be used above `@RequestMapping()` and it forces the dispatcher to do `response.render(viewName, methodResult)` instead of `response.json(methodResult)`. `viewName` is the argument passed to the `@View()` decorator, if nothing is passed, then the method name is used.
+The view handling is done with the `@View()` decorator. `@View()` can only be used above `@RequestMapping()` and it forces the dispatcher to do `response.render(viewName, methodResult)` instead of `response.json(methodResult)`. `viewName` is the argument passed to the `@View()` decorator, if nothing is passed, then the method name is used.  
+Here is the example from the [Frmework-showcase](https://github.com/saskodh/framework-showcase/blob/master/src/app/controllers/GreetingsController.ts)
+```
+@View("sayHi")
+@RequestMapping({ path: '/sayHello/:name', method: RequestMethod.GET })
+async sayHello (request: Request) {...}
+
+@View()
+@RequestMapping({ path: '/hi', method: RequestMethod.GET })
+async sayHi() {...}
+```
+Keep in mind you need to set up the view-handling properties of the application yourself. [showcase example](https://github.com/saskodh/framework-showcase/blob/master/src/app/WebAppInitializer.ts):
+```
+//view setup
+this.app.set('views', path.join(__dirname, '../views'));
+this.app.set('view engine', 'ejs');
+```
 ##[Interceptors](#interceptors)
 An `@Interceptor()` class is a `@Component()` which has methods for intercepting a HTTP request. The `Interceptor` interface defines the three methods (`preHandle(...)`, `postHandle(...)`, `afterCompletion(...)`), but it doesn't have to be implemented, as the interceptor might only use some methods. Although it is recommended to use at least one method from the `Interceptor` interface on classes decorated with `@Interceptor()`.
 
