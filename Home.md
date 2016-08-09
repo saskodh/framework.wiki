@@ -9,11 +9,12 @@
 # Table of Contents
 
 1. [Getting started](#getting-started)
-  1. [Setting up a project](#setting-up-a-project)
+  1. [Setting up a project](#setting-up-a-project)  EMPTY
     1. [Building and setting dependency](#building-and-setting-dependency)
     1. [A basic web application with Express](#a-basic-web-application-with-express)
-1. [The IoC container](#the-ioc-container)
-  1. [The Application context](#the-application-context)
+    1. [Hello world](#hello-world)
+1. [The inversion of control](#the-inversion-of-control)  EMPTY
+  1. [The Application context](#the-application-context)  EMPTY
     1. [Initializing the application context](#app-context-initializing)
   1. [Configuration class](#configuration-class)
     1. [Component scan](#component-scan)
@@ -30,16 +31,16 @@
   1. [Environment](#environment)
     1. [Activating a profile](#activating-a-profile)
     1. [Property stringification]  (#property-stringification)
-  1. [Post processors](#post-processors)
+  1. [Post processors](#post-processors)  EMPTY
 1. [The Web](#the-web)
-  1. [The Dispatcher](#the-dispatcher)
+  1. [The Dispatcher](#the-dispatcher)  EMPTY
   1. [Controller class](#controller-class)
     1. [Request mapping](#request-mapping)
     1. [View handling](#view-handling)
   1. [Interceptors](#interceptors)
-1. [Data Access](#data-access)
-  1. [Caching](#caching)
-1. [Testing](#testing)
+1. [Data Access](#data-access)  EMPTY
+  1. [Caching](#caching)  EMPTY
+1. [Testing](#testing)  EMPTY
 
 ***
 
@@ -60,6 +61,8 @@ We need to declare the Framework project as local npm dependency. We can do that
 - npm link
 - cd ./framework-showcase
 - npm link @sklechko/framework
+
+Set up a node project and:
 - cd "path/yourProject"
 - npm link @sklechko/framework
 
@@ -72,18 +75,46 @@ Or If you want to start off of the showcase project, here is how to start it:
 - npm run start
 
 ###[A basic web application with Express](#a-basic-web-application-with-express)
-Using Express.js is the easiest way of setting up a node web application with Framework. You will need to:
+Using Express.js is the easiest way of setting up a node web application with Framework. You will need to make a `@Configuration()` class with a `@ComponentScan()` pointing to your source directory (not a super-directory of node_modules). Make `ConfigurationClass.ts` with the following code:
 ```
-let appContext = new ApplicationContext(ConfigurationClass);
-await applicationContext.start();
-let app = express();
-app.use(appContext.getRouter());
-app.listen(3000);
+// imports...
+
+@ComponentScan(__dirname/..) // put the correct path, use __dirname
+@Configuration()
+class ConfigurationClass {}
+```
+And then make a `main.ts` with the following code:
+```
+// imports...
+
+async function() {
+    let appContext = new ApplicationContext(ConfigurationClass);
+    await applicationContext.start();
+    let app = express();
+    app.use(appContext.getRouter());
+    app.listen(8000);
+}();
 ```
 You can refer to the [main](https://github.com/saskodh/framework-showcase/blob/master/src/main.ts) and the [WebAppInitializer](https://github.com/saskodh/framework-showcase/blob/master/src/app/WebAppInitializer.ts) of the showcase project.
+
+###[Hello world](#hello-world)
+Make `Greetingscontroller.ts` with the following code:
+```
+// imports...
+
+@Controller()
+export class GreetingsController {
+    @RequestMapping({ path: '/', method: RequestMethod.GET })
+    async helloWorld() {
+        return {"message": "Hello world!"};
+    }
+}
+```
+Note that the `@Controller()` class is a component and it will be passed by the component scan that you set up in the configuration class.  
+Now just compile all, run main.js and open localhost:8000 in your browser.
 ***
 
-# [The IoC container](#the-ioc-container)
+# [The inversion of control](#the-inversion-of-control)
 
 ## [The Application context](#the-application-context)
 Every Framework application requires an instance of `ApplicationContext` to function.
@@ -103,6 +134,7 @@ The constructor does the following things:
 - Running post processors
 
 ## [Configuration class](#configuration-class)
+Framework uses configuration classes to configure the application context. It is done solely with decorators and JSON properties files. The constructor of `ApplicationContext` takes one configuration class as parameter, but it is possible to have more with the `@Import()` decorator.
 
 Note: All other configuration-related decorators need to be put above the `@Configuration()` decorator.
 ### [Component scan](#component-scan)
