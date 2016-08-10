@@ -30,7 +30,7 @@
     1. [Value](#value)
   1. [Environment](#environment)
     1. [Activating a profile](#activating-a-profile)
-    1. [Property stringification]  (#property-stringification)
+    1. [Property stringification](#property-stringification)
   1. [Post processors](#post-processors)  EMPTY
 1. [The Web](#the-web)
   1. [The Dispatcher](#the-dispatcher)  EMPTY
@@ -166,7 +166,7 @@ The `@Component()` decorator is similar to Spring's `@Bean` annotation. It is pu
 Note: All other component-related decorators need to be put above the `@Component()` decorator.
 
 ### [Profiles](#profiles)
-The ~@Profile()` decorator allows you to indicate that a component is eligible for registration when one or more specified profiles are active. If more then one profile is defined with `@Profile()`, then the component will register when at least one of them is active. You can put "!" in front of the profile name to indicate that the component should be activated when that profile is not active. For example the following component
+The `@Profile()` decorator allows you to indicate that a component is eligible for registration when one or more specified profiles are active. If more then one profile is defined with `@Profile()`, then the component will register when at least one of them is active. You can put "!" in front of the profile name to indicate that the component should be activated when that profile is not active. For example the following component
 ```
 @Profile("dev", "mongo", "!pg")
 @Component()
@@ -226,12 +226,12 @@ interface IObserver {
 
 @Qualifier(observerToken)
 @Component()
-class ConcreteObserverA {...}
+class ConcreteObserverA implements IObserver{...}
 // more observers
 
 @Component()
 class Subject {
-    @Insert((observerToken)
+    @Insert(observerToken)
     observers: Array<Observer>;
 
     notifyObservers(){
@@ -255,9 +255,14 @@ private database: string;
 @Value('db.pg.port')
 private port: number;
 ```
-Note: the property key for the first argument in `process.argv` is `application.process.node`, and the key for the second is `application.process.entryFile`.
+Note: The property key for the first argument in `process.argv` is `application.process.node`, and the key for the second is `application.process.entryFile`.
+
 ##[Environment](#environment)
-The `Environment` is an abstraction integrated in the application context that models two key aspects of the application environment: profiles and properties. It is available via `applicationContext.getenvironment()`.
+The `Environment` is an abstraction integrated in the application context that models two key aspects of the application environment: profiles and properties. It is available via `applicationContext.getEnvironment()` or 
+```
+@Inject()
+private env: Environment;
+```
 
 A profile is a named, logical group of component definitions to be registered with the container only if the given profile is active. Components may be assigned to a profile via annotations. The role of the Environment object with relation to profiles is in determining which profiles (if any) are currently active, and which profiles (if any) should be active by default.
 
@@ -268,17 +273,17 @@ The order of the property sources from top to bottom priority is as follows:
 - node properties (`process.execArgv`)
 - process environment properties (`process.env`)
 - application properties (propeties from `@PropertySource()` files)
-- default value (if passed to the `environment.getProperty()`
+- default value (if passed to the `environment.getProperty()`)
 - undefined (when no property is present for the given hey)
 
 ###[Activating a profile](#activating-a-profile)
 There are various ways of how to activate a profile:
 - Crate/modify the property with the key `application.profiles.active`. Be careful properties with the same key override themselves according to the property order and between different source files.
 - Put the `@ActiveProfiles()` decorator on a `@Configuration()` class (either the main config class or one that is directly/indirectly imported to it)
-- Use the `envirnoment.setActiveProfiles()`.Make sure to do it before `applicaitonContext.start()` is called.
+- Use the `envirnoment.setActiveProfiles()`. Make sure to do it before `applicaitonContext.start()` is called.  
 The methods mentioned above are all used, i.e. they don't override each other.
 
-###[Property stringification]  (#property-stringification)
+###[Property stringification](#property-stringification)
 All properties in the `Environment` are kept as `Map<string, string>` and as such need to be stringified. The map key is the json name, or in the case of nested object, json names joined with ".". The map value is the json value or in the case of an array, the values inside the array joined with ",". For example the property from source file
 `{ "objectName": { "propertyName": [ "valueOne", "valueTwo"] } }`
 gets turned into the map with key `objectName.propertyName` and value `valueOne,valueTwo`.
@@ -305,7 +310,7 @@ initializer.getApplication().listen(this.PORT, function () {
 ##[The Dispatcher](#the-dispatcher)
 
 ##[Controller class](#controller-class)
-A `@Controller()` class is a `@component()` which handles the HTTP requests, according to the MVC pattern.
+A `@Controller()` class is a `@Component()` which handles the HTTP requests, according to the MVC pattern.
 
 ###[Request mapping](#request-mapping)
 The `@RequestMapping()` decorator can be put either on a `@Controller()` class or on its methods. When it is put on the class it is used to set the prefix for the paths on all RequestMappings on its methods. When it is put on a method it registers the method to the specified path and `RequestMethod`
