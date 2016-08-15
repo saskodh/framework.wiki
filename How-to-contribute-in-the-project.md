@@ -1,6 +1,7 @@
 ## Setting up the project
 - git clone https://github.com/saskodh/framework.git // clone the project from GitHub
 - cd framework // go inside the project folder
+- make sure you have NodeJS v6.x.x installed with NPM (having the latest versions of NodeJS and NPM is preferred)
 - npm install // install the dependencies
 - npm run build // run the build (from shell, in windows cmd will fail)	
 
@@ -18,6 +19,6 @@ Probably at the same time you would want to test the code in a separate npm proj
 - git clone https://github.com/saskodh/framework-showcase.git // clone the project from GitHub
 - cd framework-showcase // go inside the project folder
 - npm install
-- typings install
+- typings install // run first: 'npm i typings -g' in case you don't have typings installed globally
 - npm link @sklechko/framework
 - npm run start
