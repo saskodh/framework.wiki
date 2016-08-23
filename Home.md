@@ -10,9 +10,9 @@
 
 1. [Getting started](#getting-started)
   1. [Setting up a project](#setting-up-a-project)  EMPTY
-    1. [Building and setting dependency](#building-and-setting-dependency)
-    1. [A basic web application with Express](#a-basic-web-application-with-express)
-    1. [Hello world](#hello-world)
+  1. [Building and setting dependency](#building-and-setting-dependency)
+  1. [A basic web application with Express](#a-basic-web-application-with-express)
+  1. [Hello world](#hello-world)
 1. [The inversion of control](#the-inversion-of-control)  EMPTY
   1. [The Application context](#the-application-context)  EMPTY
     1. [Initializing the application context](#app-context-initializing)
@@ -31,6 +31,7 @@
   1. [Environment](#environment)
     1. [Activating a profile](#activating-a-profile)
     1. [Property stringification](#property-stringification)
+  1. [Definition Post processors](#definition-post-processors)
   1. [Post processors](#post-processors)
   1. [Order](#order)
 1. [The Web](#the-web)
