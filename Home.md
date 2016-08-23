@@ -328,7 +328,7 @@ public class NotVeryUsefulAspect {
 }
 ```
 ### [Before Advice](#before-advice)
-Before advice is declared in an aspect using the @Before annotation which takes one argument; An object with two properties. The classRegex property which matches the given regex with all the components in the application context, and the methodRegex property which tries to match the regex with all the methods from the previously matches class.
+Before advice is declared in an aspect using the @Before annotation which takes one argument; An object with two properties. The classRegex property which matches the given regex with all the components in the application context, and the methodRegex property which to matches the regex with all the methods from the previously matched class.
 ```
 import ...
 
@@ -383,6 +383,26 @@ public class AfterExample {
     @After ({ classRegex: 'someClass', methodRegex: 'someMethod'})
     public void doAfter() {
         // ...
+    }
+
+}
+```
+### [Around Advice](#around-advice)
+The final kind of advice is around advice. Around advice runs "around" a matched method execution. It has the opportunity to do work both before and after the method executes, and to determine when, how, and even if, the method actually gets to execute at all. Around advice is often used if you need to share state before and after a method execution. Always use the least powerful form of advice that meets your requirements (i.e. don’t use around advice if simple before advice would do).
+
+Around advice is declared using the @Around() decorator. The first parameter of the advice method must be of type ProceedingJoinPoint. Within the body of the advice, calling proceed() on the ProceedingJoinPoint causes the underlying method to execute.
+After advice is declared in an aspect using the @Around annotation.
+```
+import ...
+
+@Aspect
+public class AroundExample {
+
+    @Around ({ classRegex: 'someClass', methodRegex: 'someMethod'})
+    public void doAround(proceedingJoinPoint) {
+        // doSomethingBefore...
+        proceedingJoinPoint.proceed();
+        // doSomethingAfter...
     }
 
 }
