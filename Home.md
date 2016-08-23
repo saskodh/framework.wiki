@@ -197,7 +197,7 @@ Dependency injection (DI) is a process whereby objects define their dependencies
 Code is cleaner with the DI principle and decoupling is more effective when objects are provided with their dependencies. The object does not look up its dependencies, and does not know the location or class of the dependencies. As such, your classes become easier to test, in particular when the dependencies are on interfaces or abstract base classes, which allow for stub or mock implementations to be used in unit tests.
 
 ###[Insert](#insert)
-`@Insert()` is the decorator mostly used for dependency injection. It must be put on a property in a class which is a `@Component()`. The wiring can either be done in two ways
+`@Inject()` is the decorator mostly used for dependency injection. It must be put on a property in a class which is a `@Component()`. The wiring can either be done in two ways
 - By type-checking the class of the property. Keep in mind that interfaces are only present in TypeScript and are removed during transpiling to JS, so this way doesn't work for them.
 - With a token (a Symbol object) as a parameter to the `@Inject()`, which is also provided to the `@Component()` that needs to be injected with the [`@Qualifier()` decorator](#qualifiers).
 ```
@@ -208,16 +208,16 @@ class MyClass {}
 
 @Component()
 class MyOtherClass {
-    @Insert()
+    @Inject()
     propertyWiredByType: MyClass;
-    @Insert(token)
+    @Inject(token)
     propertyWiredByToken;
     //...
 }
 ```
-If `@Insert()` is used on a property which is not an Array<T>, then it might throw errors "No such component", when no component is found, or "Ambiguous injection" when multiple are found. 
+If `@Inject()` is used on a property which is not an Array<T>, then it might throw errors "No such component", when no component is found, or "Ambiguous injection" when multiple are found. 
 
-If `@Insert()` is used on a property which is an Array<T>, then an array will be injected of all components that match the token (Symbol) passed to the `@Insert()`. In this case a token must be passed to the decorator, as type-checking doesn't work. This is useful for example in the observer pattern.
+If `@Inject()` is used on a property which is an Array<T>, then an array will be injected of all components that match the token (Symbol) passed to the `@Inject()`. In this case a token must be passed to the decorator, as type-checking doesn't work. This is useful for example in the observer pattern.
 ```
 let observerToken = Symbol('token');
 interface IObserver {
@@ -231,7 +231,7 @@ class ConcreteObserverA implements IObserver{...}
 
 @Component()
 class Subject {
-    @Insert(observerToken)
+    @Inject(observerToken)
     observers: Array<Observer>;
 
     notifyObservers(){
@@ -243,7 +243,7 @@ class Subject {
 ```
 
 ###[Autowire](#autowire)
-`@Autowire()` is just an alias of `@Insert()` when it takes no parameters, so it can only be used with type-check wirings.
+`@Autowire()` is just an alias of `@Inject()` when it takes no parameters, so it can only be used with type-check wirings.
 
 ###[Value](#value)
 `@Value()` is used to inject property values (from all kinds of property sources, according to their order) into properties of a `@Component()` class.  Keep in mind that the [properties are getting stringivfied]  (#property-stringification). The key for the property needs to be passed to the decorator as an argument. If the property exists a string is injected (which for example can cast to number, depending on the property type), if it doesn't then the property is undefined.  
