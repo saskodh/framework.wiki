@@ -290,7 +290,25 @@ gets turned into the map with key `objectName.propertyName` and value `valueOne,
 
 In the case of the process properties (`process.argv`) and node properties (`process.execArgv`) the string is the key to the value "true", unless it contains "=" in which case in "foo=bar" "foo" is the key to the value "bar". The only exception is in the first two arguments of `process.argv`, where the strings are the values to the keys `application.process.node` and `application.process.entryFile`.
 ##[Post processors](#post-processors)
+###[Definition Post Processors](#definition-post-processors)
+A `@ComponentPostProcessor()` class is a `@Component()` which can be implemented to provide your own (or override the container’s default) instantiation logic, dependency-resolution logic, and so forth. If a class is annotated with `@ComponentPostProcessor()` it must also implement the IComponentPostProcessor interface which declares two methods: 'postProcessBeforeInit()' and 'postProcessAfterInit()'. The 'postProcessBeforeInit()' method is executed after all the components are instantiated and wired, but before any of the hook methods ('executePostConstruction()') are applied. This means that before that method starts executing all the dependencies will be resolved. The other method declared with the interface 'postProcessAfterInit()' will execute after the hook methods are applied.
+Make `Greetingscontroller.ts` with the following code:
+```
+// imports...
 
+@ComponentPostProcessor()
+export class CustomPostProcessor implements IComponentPostProcessor {
+    
+    postProcessBeforeInit(componentConstructor) {
+        console.log('Post Processing before initialization!');
+        console.log('Component: ' +componentConstructor.name);  
+    }
+    postProcessAfterInit(componentConstructor) {
+        console.log('Post Processing before initialization!');
+        console.log('Component: ' +componentConstructor.name);
+    }
+}
+```
 ***
 
 # [The Web](#the-web)
