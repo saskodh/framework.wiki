@@ -325,7 +325,8 @@ Aspect-Oriented Programming (AOP) complements Object-Oriented Programming (OOP) 
 * After throwing advice: Advice to be executed if a method exits by throwing an exception.
 * After (finally) advice: Advice to be executed regardless of the means by which a join point exits (normal or exceptional return).
 * Around advice: Advice that surrounds a join point such as a method invocation. This is the most powerful kind of advice. Around advice can perform custom behavior before and after the method invocation. It is also responsible for choosing whether to proceed to the join point or to shortcut the advised method execution by returning its own return value or throwing an exception.
-# [Declaring an aspect](#declaring-an-aspect)
+
+## [Declaring an aspect](#declaring-an-aspect)
 Any class defined in your application context that is annotated with the `@Aspect()` annotation will be automatically detected and used to configure AOP. The following example shows the minimal definition required for a not-very-useful aspect
 ```
 import ...
@@ -335,7 +336,7 @@ public class NotVeryUsefulAspect {
 
 }
 ```
-## [Before Advice](#before-advice)
+### [Before Advice](#before-advice)
 Before advice is declared in an aspect using the @Before annotation which takes one argument; An object with two properties. The classRegex property which matches the given regex with all the components in the application context, and the methodRegex property which to matches the regex with all the methods from the previously matched class.
 ```
 import ...
@@ -350,7 +351,7 @@ public class BeforeExample {
 
 }
 ```
-## [After Returning Advice](#after-returning-advice)
+### [After Returning Advice](#after-returning-advice)
 After returning advice is declared in an aspect using the @AfterReturning annotation. The first parameter of the after returning will be the result that was returned from the execution of the pointcut method.
 ```
 import ...
@@ -365,7 +366,7 @@ public class AfterReturningExample {
 
 }
 ```
-## [After Throwing Advice](#after-throwing-advice)
+### [After Throwing Advice](#after-throwing-advice)
 After throwing advice is declared in an aspect using the @AfterThrowing annotation. The first parameter of the after throwing advice must be of type Error and the value will be the error that was thrown while executing the pointcut method.
 ```
 import ...
@@ -380,7 +381,7 @@ public class AfterThrowingExample {
 
 }
 ```
-## [After Advice](#after-advice)
+### [After Advice](#after-advice)
 After advice is declared in an aspect using the @After annotation. The first parameter of the after throwing advice will be the error that was thrown while executing the pointcut method, or the result that was returned from the pointcut method if it executed without throwing any error.
 ```
 import ...
@@ -395,7 +396,7 @@ public class AfterExample {
 
 }
 ```
-## [Around Advice](#around-advice)
+### [Around Advice](#around-advice)
 The final kind of advice is around advice. Around advice runs "around" a matched method execution. It has the opportunity to do work both before and after the method executes, and to determine when, how, and even if, the method actually gets to execute at all. Around advice is often used if you need to share state before and after a method execution. Always use the least powerful form of advice that meets your requirements (i.e. don’t use around advice if simple before advice would do).
 
 Around advice is declared using the @Around() decorator. The first parameter of the advice method must be of type ProceedingJoinPoint. Within the body of the advice, calling proceed() on the ProceedingJoinPoint causes the underlying method to execute.
