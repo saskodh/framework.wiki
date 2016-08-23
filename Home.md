@@ -303,6 +303,92 @@ You can configure multiple ComponentPostProcessor, and you can control the order
 The `@Order()` decorator is used to define the sort order for an annotated component. Lower values have higher priority. When sorting, the components that are not annotated with `@Order()` will get that highest value.
 ***
 
+# [Aspect Oriented Programming(AOP)](#aspect-oriented-programming)
+##[Introduction](#introduction-aop)
+Aspect-Oriented Programming (AOP) complements Object-Oriented Programming (OOP) by providing another way of thinking about program structure. The key unit of modularity in OOP is the class, whereas in AOP the unit of modularity is the aspect. Aspects enable the modularization of concerns such as transaction management that cut across multiple types and objects. (Such concerns are often termed crosscutting concerns in AOP literature.)
+##[AOP concepts](#aop-concepts)
+Terminology
+-Aspect: a modularization of a concern that cuts across multiple classes. Aspects are implemented using regular classes annotated with the `@Aspect()` annotation.
+-Join point: a point during the execution of a program, such as the execution of a method or the handling of an exception.
+-Advice: action taken by an aspect at a particular join point. Different types of advice include "around," "before" and "after" advice.
+Types of advice
+-Before advice: Advice that executes before a join point, but which does not have the ability to prevent execution flow proceeding to the join point (unless it throws an exception).
+-After returning advice: Advice to be executed after a join point completes normally: for example, if a method returns without throwing an exception.
+-After throwing advice: Advice to be executed if a method exits by throwing an exception.
+-After (finally) advice: Advice to be executed regardless of the means by which a join point exits (normal or exceptional return).
+-Around advice: Advice that surrounds a join point such as a method invocation. This is the most powerful kind of advice. Around advice can perform custom behavior before and after the method invocation. It is also responsible for choosing whether to proceed to the join point or to shortcut the advised method execution by returning its own return value or throwing an exception.
+Declaring an aspect
+Any class defined in your application context that is annotated with the `@Aspect()` annotation will be automatically detected and used to configure AOP. The following example shows the minimal definition required for a not-very-useful aspect
+```
+import ...
+
+@Aspect()
+public class NotVeryUsefulAspect {
+
+}
+```
+### [Before Advice](#before-advice)
+Before advice is declared in an aspect using the @Before annotation which takes one argument; An object with two properties. The classRegex property which matches the given regex with all the components in the application context, and the methodRegex property which tries to match the regex with all the methods from the previously matches class.
+```
+import ...
+
+@Aspect
+public class BeforeExample {
+
+    @Before({ classRegex: 'someClass', methodRegex: 'someMethod'})
+    public void doBefore() {
+        // ...
+    }
+
+}
+```
+### [After Returning Advice](#after-returning-advice)
+After returning advice is declared in an aspect using the @AfterReturning annotation.
+```
+import ...
+
+@Aspect
+public class AfterReturningExample {
+
+    @AfterReturning ({ classRegex: 'someClass', methodRegex: 'someMethod'})
+    public void doAfterReturning() {
+        // ...
+    }
+
+}
+```
+### [After Throwing Advice](#after-throwing-advice)
+After throwing advice is declared in an aspect using the @AfterThrowing annotation.
+```
+import ...
+
+@Aspect
+public class AfterThrowingExample {
+
+    @AfterThrowing ({ classRegex: 'someClass', methodRegex: 'someMethod'})
+    public void doAfterThrowing() {
+        // ...
+    }
+
+}
+```
+### [After Advice](#after-advice)
+After advice is declared in an aspect using the @After annotation.
+```
+import ...
+
+@Aspect
+public class AfterExample {
+
+    @After ({ classRegex: 'someClass', methodRegex: 'someMethod'})
+    public void doAfter() {
+        // ...
+    }
+
+}
+```
+***
+
 # [The Web](#the-web)
 Framework projects are usually based on the MVC pattern and use Express.js as a webApp, although the user can choose to use something else. Framework exposes an express router (`applicationContext.getRouter()`) which the user can integrate into his application. From the [showcase](https://github.com/saskodh/framework-showcase/blob/master/src/app/WebAppInitializer.ts):
 ```
