@@ -42,8 +42,9 @@
 1. [Aspect Oriented Programming(AOP)](#aspect-oriented-programming)
   1. [Introduction](#aop-introduction)
   1. [AOP concepts](#aop-concepts)
-    
-  1. [Types of advice](#types-of-advice)
+    1. [AOP terminology](#aop-terminology)
+    1. [Types of advice](#types-of-advice)
+  1. [Declaring an aspect](#declaring-an-aspect)
     1. [Before](#before)
     1. [After Returning](#after-returning)
     1. [After Throwing](#after-throwing)
