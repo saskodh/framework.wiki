@@ -31,8 +31,8 @@
   1. [Environment](#environment)
     1. [Activating a profile](#activating-a-profile)
     1. [Property stringification](#property-stringification)
-  1. [Definition Post processors](#definition-post-processors)
-  1. [Post processors](#post-processors)
+  1. [Definition Post processors](#component-definition-post-processors)
+  1. [Post processors](#component-post-processors)
   1. [Order](#order)
 1. [The Web](#the-web)
   1. [The Dispatcher](#the-dispatcher)  EMPTY
@@ -301,11 +301,12 @@ gets turned into the map with key `objectName.propertyName` and value `valueOne,
 
 In the case of the process properties (`process.argv`) and node properties (`process.execArgv`) the string is the key to the value "true", unless it contains "=" in which case in "foo=bar" "foo" is the key to the value "bar". The only exception is in the first two arguments of `process.argv`, where the strings are the values to the keys `application.process.node` and `application.process.entryFile`.
 
-##[Post processors](#post-processors)
+## [Post processors](#post-processors)
 ###[Component Definition Post Processors](#component-definition-post-processors)
 A `@ComponentDefinitionPostProcessor()` class is a `@Component()` which must implement the IComponentDefinitionPostProcessor interface. The interface declares one method-`postProcessDefinition()`, which is executed before any components are instantiated. The semantics of this interface are similar to those of the IComponentPostProcessor, with one major difference: ComponentDefinitionPostProcessor operates on the bean configuration metadata; that is, the ComponentDefinitionPostProcessor reads the configuration metadata and potentially changes it before the container instantiates any components other than ComponentDefinitionPostProcessors.
 You can configure multiple ComponentDefinitionPostProcessors, and you can control the order in which these ComponentDefinitionPostProcessors execute by annotating them with the `@Order()` decorator. The ComponentDefinitionPostProcessor with the lowest value specified int he @Order decorator will execute first.
-###[Component Post Processors](#component-post-processors)
+
+### [Component Post Processors](#component-post-processors)
 A `@ComponentPostProcessor()` class is a `@Component()` which can be implemented to provide your own (or override the container’s default) instantiation logic, dependency-resolution logic, and so forth. If a class is annotated with `@ComponentPostProcessor()` it must also implement the `IComponentPostProcessor` interface which declares two methods: `postProcessBeforeInit()` and `postProcessAfterInit()`. The `postProcessBeforeInit()` method is executed after all the components are instantiated and wired, but before any of the hook methods (`executePostConstruction()`) are applied. This means that before that method starts executing all the dependencies will be resolved. The other method declared with the interface-`postProcessAfterInit()` will execute after the hook methods are applied.
 You can configure multiple ComponentPostProcessor, and you can control the order in which these ComponentPostProcessorexecute by annotating them with the `@Order()` decorator. The ComponentPostProcessor with the lowest value specified int he @Order decorator will execute first.
 
