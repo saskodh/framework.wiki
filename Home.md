@@ -343,7 +343,7 @@ public class BeforeExample {
 }
 ```
 ### [After Returning Advice](#after-returning-advice)
-After returning advice is declared in an aspect using the @AfterReturning annotation.
+After returning advice is declared in an aspect using the @AfterReturning annotation. The first parameter of the after returning will be the result that was returned from the execution of the pointcut method.
 ```
 import ...
 
@@ -358,7 +358,7 @@ public class AfterReturningExample {
 }
 ```
 ### [After Throwing Advice](#after-throwing-advice)
-After throwing advice is declared in an aspect using the @AfterThrowing annotation.
+After throwing advice is declared in an aspect using the @AfterThrowing annotation. The first parameter of the after throwing advice must be of type Error and the value will be the error that was thrown while executing the pointcut method.
 ```
 import ...
 
@@ -373,7 +373,7 @@ public class AfterThrowingExample {
 }
 ```
 ### [After Advice](#after-advice)
-After advice is declared in an aspect using the @After annotation.
+After advice is declared in an aspect using the @After annotation. The first parameter of the after throwing advice will be the error that was thrown while executing the pointcut method, or the result that was returned from the pointcut method if it executed without throwing any error.
 ```
 import ...
 
