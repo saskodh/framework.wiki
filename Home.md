@@ -328,7 +328,7 @@ Aspect-Oriented Programming (AOP) complements Object-Oriented Programming (OOP) 
 * After throwing advice: Advice to be executed if a method exits by throwing an exception.
 * After (finally) advice: Advice to be executed regardless of the means by which a join point exits (normal or exceptional return).
 * Around advice: Advice that surrounds a join point such as a method invocation. This is the most powerful kind of advice. Around advice can perform custom behavior before and after the method invocation. It is also responsible for choosing whether to proceed to the join point or to shortcut the advised method execution by returning its own return value or throwing an exception.
-## [Declaring an aspect](#declaring-an-aspect)
+# [Declaring an aspect](#declaring-an-aspect)
 Any class defined in your application context that is annotated with the `@Aspect()` annotation will be automatically detected and used to configure AOP. The following example shows the minimal definition required for a not-very-useful aspect
 ```
 import ...
