@@ -499,9 +499,11 @@ export class TodoController {
 Notice the extraction of arguments from the URL path in the example.
 
 > If the method throws on a request, the `next()` method will be called with `RouteHandlerError`.
+
 ###[View handling](#view-handling)
 The view handling is done with the `@View()` decorator. `@View()` can only be used above `@RequestMapping()` and it forces the dispatcher to do `response.render(viewName, methodResult)` instead of `response.json(methodResult)`. `viewName` is the argument passed to the `@View()` decorator, if nothing is passed, then the method name is used.  
 Here is the example from the [Frmework-showcase](https://github.com/saskodh/framework-showcase/blob/master/src/app/controllers/GreetingsController.ts)
+
 ```
 @View("sayHi")
 @RequestMapping({ path: '/sayHello/:name', method: RequestMethod.GET })
