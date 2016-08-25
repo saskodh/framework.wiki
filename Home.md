@@ -130,6 +130,8 @@ Now just compile all, run main.js and open localhost:8000 in your browser.
 ## [The Application context](#the-application-context)
 Every Framework application requires an instance of `ApplicationContext` to function.
 
+> All errors thrown in the ApplicationContext extend the `ApplicationContextError`.
+
 ### [Initializing the application context](#app-context-initializing)
 The application context is initialized by its constructor and its `start()` method.  
 The constructor does the following things:
@@ -147,18 +149,23 @@ The constructor does the following things:
 ## [Configuration class](#configuration-class)
 Framework uses configuration classes to configure the application context. It is done solely with decorators and JSON properties files. The constructor of `ApplicationContext` takes one configuration class as parameter, but it is possible to have more with the `@Import()` decorator.
 
-Note: All other configuration-related decorators need to be put above the `@Configuration()` decorator.
+> All other configuration-related decorators need to be put above the `@Configuration()` decorator, or they will throw `DecoratorUsageTypeError`.
+
 ### [Component scan](#component-scan)
 In order to do the component scan on your `@Component()` classes, you need to put the `@ComponentScan(path)` decorator on the `@Configuration()` class. `path` is the root directory from witch to do the component scan. It scans recursively into sub-directories. The scanning itself takes place during the initialization of the application context.
 
-Note: Please use `__dirname` when you want to specify a relative path.  
-Note: Make sure NOT to component scan over the Framework files, which usually happens when you component scan on your project root.
+> Please use `__dirname` when you want to specify a relative path.
+
+> Make sure NOT to component scan over the Framework files, which usually happens when you component scan on your project root.
 
 ### [Property source](#property-source)
 In order to import properties from a JSON file, you need to put the `@Propertysource(path)` decorator on the `@Configuration()` class. `path` is the path to the JSON file. The properties get imported during the initialization of the application context and they end up as the `Environment.applicationProperties`.
 
-Note: Please use `__dirname` when you want to specify a relative path.  
-Note: Be careful of the order of your `@PropertySource()` and `@Import()` decorators, as they are executed bottom-up and if you have properties with the same key, the topmost decorator overrides the rest.
+> Throws `BadArgumentError` when the property source can't be loaded.
+
+> Please use `__dirname` when you want to specify a relative path.
+
+> Be careful of the order of your `@PropertySource()` and `@Import()` decorators, as they are executed bottom-up and if you have properties with the same key, the topmost decorator overrides the rest.
 
 ### [Importing configurations](#importing-configurations)
 For modularizing configurations the `@Import()` decorator is used. It allows for loading components, propertySources and componentScans from other configuration classes. The arguments should be the other configuration classes.
@@ -171,10 +178,14 @@ Here is the example from the [Frmework-showcase](https://github.com/saskodh/fram
 export class AppConfig {}
 ```
 
+> Throws `DecoratorBadArgumentError` when an argument is not a configuration class.
+
 ## [Component class](#component-class)
 The `@Component()` decorator is similar to Spring's `@Bean` annotation. It is put on classes to mark them as components, which are processed by the `@ComponentScan()` and initialized and wired with `applicationContext.start()`.
 
-Note: All other component-related decorators need to be put above the `@Component()` decorator.
+> All other component-related decorators need to be put above the `@Component()` decorator, or they will throw `DecoratorUsageTypeError`.
+
+> If the constructor of the component throws, the applicationContext wii throw `ComponentInitializationError`.
 
 ### [Profiles](#profiles)
 The `@Profile()` decorator allows you to indicate that a component is eligible for registration when one or more specified profiles are active. If more then one profile is defined with `@Profile()`, then the component will register when at least one of them is active. You can put "!" in front of the profile name to indicate that the component should be activated when that profile is not active. For example the following component
@@ -200,7 +211,11 @@ class MyComponent {
     destroy() {...}
 }
 ```
-Note: Don't forget to do `applicationContext.registerExitHook()` if you want to use `@PreDestroy()`.
+> Don't forget to do `applicationContext.registerExitHook()` if you want to use `@PreDestroy()`.
+
+> They throw `DecoratorUsageError` when used multiple times on the same component class.
+
+> If the method itself throws, the applicationContext will throw a `PostConstructionError` or `PreDestructionError` respectively.
 
 ## [Dependency injection](#dependency-injection)
 Dependency injection (DI) is a process whereby objects define their dependencies, that is, the other objects they work with, only through constructor arguments, arguments to a factory method, or properties that are set on the object instance after it is constructed or returned from a factory method. The container then injects those dependencies when it creates the bean. This process is fundamentally the inverse, hence the name Inversion of Control (IoC), of the bean itself controlling the instantiation or location of its dependencies on its own by using direct construction of classes, or the Service Locator pattern.
@@ -226,7 +241,7 @@ class MyOtherClass {
     //...
 }
 ```
-If `@Inject()` is used on a property which is not an Array<T>, then it might throw errors "No such component", when no component is found, or "Ambiguous injection" when multiple are found. 
+If `@Inject()` is used on a property which is not an Array<T>, then it might throw ComponentWiringError`with RootCause: "No such component registered", when no component is found, or "Ambiguous injection" when multiple are found. 
 
 If `@Inject()` is used on a property which is an Array<T>, then an array will be injected of all components that match the token (Symbol) passed to the `@Inject()`. In this case a token must be passed to the decorator, as type-checking doesn't work. This is useful for example in the observer pattern.
 ```
@@ -266,7 +281,7 @@ private database: string;
 @Value('db.pg.port')
 private port: number;
 ```
-Note: The property key for the first argument in `process.argv` is `application.process.node`, and the key for the second is `application.process.entryFile`.
+> The property key for the first argument in `process.argv` is `application.process.node`, and the key for the second is `application.process.entryFile`.
 
 ##[Environment](#environment)
 The `Environment` is an abstraction integrated in the application context that models two key aspects of the application environment: profiles and properties. It is available via `applicationContext.getEnvironment()` or 
@@ -302,6 +317,9 @@ gets turned into the map with key `objectName.propertyName` and value `valueOne,
 In the case of the process properties (`process.argv`) and node properties (`process.execArgv`) the string is the key to the value "true", unless it contains "=" in which case in "foo=bar" "foo" is the key to the value "bar". The only exception is in the first two arguments of `process.argv`, where the strings are the values to the keys `application.process.node` and `application.process.entryFile`.
 
 ## [Post processors](#post-processors)
+
+> If any of the post processors throw the applicationContext will throw `PostProcessError`.
+
 ###[Component Definition Post Processors](#component-definition-post-processors)
 A `@ComponentDefinitionPostProcessor()` class is a `@Component()` which must implement the IComponentDefinitionPostProcessor interface. The interface declares one method-`postProcessDefinition()`, which is executed before any components are instantiated. The semantics of this interface are similar to those of the IComponentPostProcessor, with one major difference: ComponentDefinitionPostProcessor operates on the bean configuration metadata; that is, the ComponentDefinitionPostProcessor reads the configuration metadata and potentially changes it before the container instantiates any components other than ComponentDefinitionPostProcessors.
 You can configure multiple ComponentDefinitionPostProcessors, and you can control the order in which these ComponentDefinitionPostProcessors execute by annotating them with the `@Order()` decorator. The ComponentDefinitionPostProcessor with the lowest value specified int he @Order decorator will execute first.
@@ -355,6 +373,9 @@ public class BeforeExample {
 
 }
 ```
+
+> If the advice itself throws, the proxy will throw `BeforeAdviceError`.
+
 ### [After Returning Advice](#after-returning-advice)
 After returning advice is declared in an aspect using the @AfterReturning annotation. The first parameter of the after returning will be the result that was returned from the execution of the pointcut method.
 ```
@@ -370,6 +391,9 @@ public class AfterReturningExample {
 
 }
 ```
+
+> If the advice itself throws, the proxy will throw `AfterReturningAdviceError`.
+
 ### [After Throwing Advice](#after-throwing-advice)
 After throwing advice is declared in an aspect using the @AfterThrowing annotation. The first parameter of the after throwing advice must be of type Error and the value will be the error that was thrown while executing the pointcut method.
 ```
@@ -385,6 +409,7 @@ public class AfterThrowingExample {
 
 }
 ```
+
 ### [After Advice](#after-advice)
 After advice is declared in an aspect using the @After annotation. The first parameter of the after throwing advice will be the error that was thrown while executing the pointcut method, or the result that was returned from the pointcut method if it executed without throwing any error.
 ```
@@ -400,6 +425,9 @@ public class AfterExample {
 
 }
 ```
+
+> If the advice itself throws, the proxy will throw `AfterAdviceError`, unless the original method threw, in which case this error only gets logged.
+
 ### [Around Advice](#around-advice)
 The final kind of advice is around advice. Around advice runs "around" a matched method execution. It has the opportunity to do work both before and after the method executes, and to determine when, how, and even if, the method actually gets to execute at all. Around advice is often used if you need to share state before and after a method execution. Always use the least powerful form of advice that meets your requirements (i.e. don’t use around advice if simple before advice would do).
 
@@ -438,6 +466,9 @@ initializer.getApplication().listen(this.PORT, function () {
 ```
 ##[The Dispatcher](#the-dispatcher)
 
+
+> If an unhandled error is thrown somewhere in the stack, the dispatcher will return response with status 500 and appropriate message.
+
 ##[Controller class](#controller-class)
 A `@Controller()` class is a `@Component()` which handles the HTTP requests, according to the MVC pattern.
 
@@ -467,6 +498,7 @@ export class TodoController {
 ```
 Notice the extraction of arguments from the URL path in the example.
 
+> If the method throws on a request, the `next()` method will be called with `RouteHandlerError`.
 ###[View handling](#view-handling)
 The view handling is done with the `@View()` decorator. `@View()` can only be used above `@RequestMapping()` and it forces the dispatcher to do `response.render(viewName, methodResult)` instead of `response.json(methodResult)`. `viewName` is the argument passed to the `@View()` decorator, if nothing is passed, then the method name is used.  
 Here is the example from the [Frmework-showcase](https://github.com/saskodh/framework-showcase/blob/master/src/app/controllers/GreetingsController.ts)
@@ -522,6 +554,8 @@ export class TestInterceptor implements Interceptor {
     }
 }
 ```
+
+> If `preHandle()` or `postHandle()` throws, `next()` will be called with `InterceptorError`. If `afterCompletion()` throws an `InterceptorError` will be thrown, which gets nowhere because it is on an event listener method, but other `afterCompletion()` won't get executed.
 ***
 
 #[Data Access](#data-access)
